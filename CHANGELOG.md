@@ -1,3 +1,9 @@
+## 3.1.8 2026-12-03 <code at nfrastack dot com>
+
+   ### Added
+      - ClamAV 1.5.5
+
+
 ## 3.1.7 2026-08-07 <code at nfrastack dot com>
 
    ### Added
