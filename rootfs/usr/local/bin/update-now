@@ -1,4 +1,4 @@
-#!/command/with-contenv bash
+#!/usr/local/bin/nfx-env bash
 # SPDX-FileCopyrightText: © 2026 Nfrastack <code@nfrastack.com>
 #
 # SPDX-License-Identifier: MIT

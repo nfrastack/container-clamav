@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: © 2026 Nfrastack <code@nfrastack.com>
+#
+# SPDX-License-Identifier: MIT
+
+[service]
+manifest_version = 1
+command = freshclam
+args = --daemon --config-file=${CONFIG_PATH%/}/${FRESHCLAM_CONFIG_FILE}
+user = ${CLAM_USER}
+name = freshclam
+version_from = exec:freshclam --version
+version_match = ([0-9]+\.[0-9]+\.[0-9]+)
+
+[restart]
+restarts = 0
+forever = true
+fatal-exits =
+on-fatal-message = Freshclam stopped unexpectedly - check the config and container logs
+
+[log]
+type = console
+prefix = [freshclam]

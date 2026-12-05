@@ -19,7 +19,9 @@ LABEL \
 
 ARG     \
         CLAMAV_VERSION="clamav-1.5.5" \
-        CLAMAV_REPO_URL="https://github.com/Cisco-Talos/clamav"
+        CLAMAV_REPO_URL="https://github.com/Cisco-Talos/clamav" \
+        GIT_SHA
+
 
 COPY CHANGELOG.md /usr/src/container/CHANGELOG.md
 COPY LICENSE /usr/src/container/LICENSE
@@ -27,12 +29,20 @@ COPY README.md /usr/src/container/README.md
 
 ENV \
     CONTAINER_ENABLE_SCHEDULING=TRUE \
+    CONTAINER_ENABLE_LOGROTATE=TRUE \
     IMAGE_NAME="nfrastack/clamav" \
     IMAGE_REPO_URL="https://github.com/nfrastack/container-clamav/"
 
 EXPOSE 3310
 
 RUN echo "" && \
+    set -a && \
+    eval "$(nfx info)" && \
+    BUILD_ENV=" \
+                container/CONTAINER_ENABLE_SCHEDULING=TRUE \
+            " \
+            && \
+    nfx build log image && \
     CLAMAV_BUILD_DEPS_ALPINE=" \
                                 build-base \
                                 bzip2-dev \
@@ -56,7 +66,10 @@ RUN echo "" && \
                         && \
     CLAMAV_RUN_DEPS_ALPINE=" \
                                 check \
+                                libgcc \
+                                libstdc++ \
                                 json-c \
+                                libcurl \
                                 libbz2 \
                                 libmspack \
                                 libmilter \
@@ -67,17 +80,17 @@ RUN echo "" && \
                             " \
                         && \
     \
-    source /container/base/functions/container/build && \
-    container_build_log image && \
-    create_user clamav 3310 clamav 3310 /var/lib/clamav && \
-    package update && \
-    package upgrade && \
-    package install \
+
+
+    nfx user add --uid 3310 --gid 3310 --group clamav --home /var/lib/clamav --shell /sbin/nologin clamav && \
+    nfx package update && \
+    nfx package upgrade && \
+    nfx package install \
                         CLAMAV_BUILD_DEPS \
                         CLAMAV_RUN_DEPS \
                         && \
-    \
-    clone_git_repo ${CLAMAV_REPO_URL} ${CLAMAV_VERSION} && \
+    nfx build repo clone "${CLAMAV_REPO_URL}" "${CLAMAV_VERSION}" /usr/src/clamav && \
+    cd /usr/src/clamav && \
     cmake \
           -G "Unix Makefiles" \
           -D CMAKE_BUILD_TYPE=MinSizeRel \
@@ -99,13 +112,15 @@ RUN echo "" && \
           -D HAVE_SYSTEM_LFS_FTS=0 \
           && \
     \
-    make -j$(nproc) && \
+    make -j$(grep -c ^processor /proc/cpuinfo) && \
     make install && \
     \
-    container_build_log add "ClamAV" "${CLAMAV_VERSION}" "${CLAMAV_REPO_URL}" && \
-    package remove \
+    nfx build log add "ClamAV" "${CLAMAV_VERSION}" "${CLAMAV_REPO_URL}" && \
+    nfx package remove \
                     CLAMAV_BUILD_DEPS \
                     && \
-    package cleanup
+    nfx package cleanup && \
+    nfx build sbom snapshot
 
 COPY rootfs /
+
