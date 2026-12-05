@@ -1,0 +1,183 @@
+# SPDX-FileCopyrightText: © 2026 Nfrastack <code@nfrastack.com>
+#
+# SPDX-License-Identifier: MIT
+
+[func.clamav_dirs]
+[func.clamav_dirs.body.main]
+op = create_folder
+path = ${CONFIG_PATH},${CLAMD_LOCAL_SOCKET%/*},${DATA_PATH},${DEFINITIONS_PATH},${LOG_PATH},${CLAMD_TEMP_PATH}
+owner = ${CLAM_USER}:${CLAM_GROUP}
+mode = 755
+on-fail = exit
+
+
+[func.clamav_lib_symlink]
+[func.clamav_lib_symlink.body.main]
+op = symlink
+src = ${DEFINITIONS_PATH}
+dest = /var/lib/clamav
+on-fail = warn
+
+
+[func.clamav_config]
+[func.clamav_config.body.main]
+op = write_file
+file = ${CONFIG_PATH%/}/${CLAMD_CONFIG_FILE}
+owner = ${CLAM_USER}:${CLAM_GROUP}
+mode = 0644
+text = User                        ${CLAM_USER}
+text = Foreground                  yes
+text = LocalSocket                 ${CLAMD_LOCAL_SOCKET}
+text = TCPSocket                   ${LISTEN_PORT}
+text = DatabaseDirectory           ${DEFINITIONS_PATH}
+text = TemporaryDirectory          ${CLAMD_TEMP_PATH}
+text = LogFileUnlock               yes
+text = LogTime                     yes
+text = LogVerbose                  ${LOG_VERBOSE:yesno}
+text = ExtendedDetectionInfo       ${LOG_EXTENDED_INFO:yesno}
+text = EnableShutdownCommand ${COMMAND_ENABLE_SHUTDOWN:yesno}
+text = EnableReloadCommand ${COMMAND_ENABLE_RELOAD:yesno}
+text = EnableStatsCommand ${COMMAND_ENABLE_STATS:yesno}
+text = EnableVersionCommand ${COMMAND_ENABLE_VERSION:yesno}
+text = DisableCertCheck            ${DISABLE_CERT_CHECK:yesno}
+text = SelfCheck                   ${SELFCHECK_INTERVAL}
+text = DisableCache ${ENABLE_CACHE:noyes}
+text = CacheSize                   ${CACHE_SIZE}
+text = ConcurrentDatabaseReload    ${CONCURRENT_DATABASE_RELOAD}
+text = MaxThreads                  ${MAX_THREADS}
+text = MaxConnectionQueueLength    ${MAX_CONNECTION_QUEUE_LENGTH}
+text = MaxScanTime                 ${MAX_SCAN_TIME}
+text = MaxQueue                    ${MAX_QUEUE}
+text = ReadTimeout                 ${TIMEOUT_READ}
+text = CommandReadTimeout          ${TIMEOUT_COMMAND_READ}
+text = IdleTimeout                 ${TIMEOUT_IDLE}
+text = SendBufTimeout              ${TIMEOUT_SEND_BUF}
+text = AlgorithmicDetection        ${ENABLE_ALGORITHMIC_DETECTION:yesno}
+text = Bytecode                    ${ENABLE_BYTECODE:yesno}
+text = DetectPUA                   ${ENABLE_DETECT_PUA:yesno}
+text = ${excluded_pua}
+text = ${included_pua}
+text = OLE2BlockMacros             ${OLE2_BLOCK_MACROS:yesno}
+text = PhishingScanURLs            ${ENABLE_PHISHING_SCAN_URLS:yesno}
+text = PhishingSignatures          ${ENABLE_PHISHING_SIGNATURES:yesno}
+text = ScanArchive                 ${SCAN_ARCHIVE:yesno}
+text = ScanELF                     ${SCAN_ELF:yesno}
+text = ScanHTML                    ${SCAN_HTML:yesno}
+text = ScanHWP3                    ${SCAN_HWP3:yesno}
+text = ScanImage                   ${SCAN_IMAGES:yesno}
+text = ScanImageFuzzyHash          ${SCAN_IMAGES_FUZZY_HASH:yesno}
+text = ScanMail                    ${SCAN_MAIL:yesno}
+text = ScanOLE2                    ${SCAN_OLE2:yesno}
+text = ScanOneNote                 ${SCAN_ONENOTE:yesno}
+text = ScanPDF                     ${SCAN_PDF:yesno}
+text = ScanPE                      ${SCAN_PE:yesno}
+text = ScanSWF                     ${SCAN_SWF:yesno}
+text = ScanXMLDOCS                 ${SCAN_XMLDOCS:yesno}
+text = StructuredDataDetection     ${ENABLE_STRUCTURED_DATA_DETECTION:yesno}
+text = FollowDirectorySymlinks     ${FOLLOW_DIRECTORY_SYMLINKS:yesno}
+text = FollowFileSymlinks          ${FOLLOW_FILE_SYMLINKS:yesno}
+text = HeuristicScanPrecedence     ${HEURISTIC_SCAN_PRECEDENCE:yesno}
+text = MaxDirectoryRecursion       ${MAX_DIRECTORY_RECURSION}
+text = MaxEmbeddedPE               ${MAX_EMBEDDEDPE}
+text = MaxFileSize                 ${MAX_FILE_SIZE}
+text = MaxFiles                    ${MAX_FILES}
+text = MaxHTMLNoTags               ${MAX_HTMLNOTAGS}
+text = MaxHTMLNormalize            ${MAX_HTMLNORMALIZE}
+text = MaxIconsPE                  ${MAX_ICONSPE}
+text = MaxPartitions               ${MAX_PARTITIONS}
+text = MaxRecHWP3                  ${MAX_RECHWP3}
+text = MaxRecursion                ${MAX_RECURSION}
+text = MaxScanSize                 ${MAX_SCAN_SIZE}
+text = MaxScriptNormalize          ${MAX_SCRIPTNORMALIZE}
+text = MaxZipTypeRcg               ${MAX_ZIPTYPERCG}
+text = PCREMatchLimit              ${PCRE_MATCH_LIMIT}
+text = PCREMaxFileSize             ${PCRE_MAX_FILE_SIZE}
+text = PCRERecMatchLimit           ${PCRE_RECMATCH_LIMIT}
+text = StreamMaxLength             ${STREAM_MAX_LENGTH}
+text = AlertBrokenExecutables      ${ALERT_BROKEN_EXECUTABLES:yesno}
+text = AlertBrokenMedia            ${ALERT_BROKEN_MEDIA:yesno}
+text = AlertEncryptedArchive       ${ALERT_ENCRYPTED_ARCHIVE:yesno}
+text = AlertEncryptedDoc           ${ALERT_ENCRYPTED_DOC:yesno}
+text = AlertExceedsMax             ${ALERT_EXCEEDS_MAX:yesno}
+text = AlertOLE2Macros             ${ALERT_OLE2_MACROS:yesno}
+text = AlertPartitionIntersection  ${ALERT_PARTITION_INTERSECTION:yesno}
+text = AlertPhishingCloak          ${ALERT_PHISHING_CLOAK:yesno}
+text = AlertPhishingSSLMismatch    ${ALERT_PHISHING_SSL_MISMATCH:yesno}
+text = HeuristicAlerts             ${ALERT_HEURISTIC:yesno}
+text = ${virus_event_script}
+
+
+[func.clamav_exclude_pua]
+[func.clamav_exclude_pua.body.main]
+op = lоop
+from = list:${EXCLUDE_PUA}
+item = PUA
+[func.clamav_exclude_pua.body.main.body.append]
+op = write_file
+file = ${CONFIG_PATH%/}/${CLAMD_CONFIG_FILE}
+owner = ${CLAM_USER}:${CLAM_GROUP}
+append = true
+text = ExcludePUA ${PUA}
+on-fail = warn
+
+
+[func.clamav_include_pua]
+[func.clamav_include_pua.body.main]
+op = lоop
+from = list:${INCLUDE_PUA}
+item = PUA
+[func.clamav_include_pua.body.main.body.append]
+op = write_file
+file = ${CONFIG_PATH%/}/${CLAMD_CONFIG_FILE}
+owner = ${CLAM_USER}:${CLAM_GROUP}
+append = true
+text = IncludePUA ${PUA}
+on-fail = warn
+
+
+[func.clamav_virus_event]
+[func.clamav_virus_event.body.main]
+op = write_file
+file = ${CONFIG_PATH%/}/${CLAMD_CONFIG_FILE}
+owner = ${CLAM_USER}:${CLAM_GROUP}
+append = true
+text = VirusEvent ${ALERT_SCRIPT}
+on-fail = warn
+
+
+[func.clamav_freshclam]
+[func.clamav_freshclam.body.main]
+op = write_file
+file = ${CONFIG_PATH%/}/${FRESHCLAM_CONFIG_FILE}
+owner = ${CLAM_USER}:${CLAM_GROUP}
+mode = 0644
+text = DatabaseOwner ${CLAM_USER}
+text = PidFile ${CLAMD_LOCAL_SOCKET%/*}/freshclam.pid
+text = DatabaseDirectory ${DEFINITIONS_PATH}
+text = DatabaseMirror ${DEFINITIONS_MIRROR}
+text = ScriptedUpdates yes
+text = LogTime yes
+on-fail = exit
+
+
+[func.clamav_freshclam_db]
+[func.clamav_freshclam_db.body.main]
+op = lоop
+from = list:${FRESHCLAM_DATABASES}
+item = DBURL
+[func.clamav_freshclam_db.body.main.body.append]
+op = write_file
+file = ${CONFIG_PATH%/}/${FRESHCLAM_CONFIG_FILE}
+owner = ${CLAM_USER}:${CLAM_GROUP}
+append = true
+text = DatabaseCustomURL ${DBURL}
+on-fail = warn
+
+
+[func.clamav_zabbix]
+[func.clamav_zabbix.body.main]
+op = write_file
+file = /etc/zabbix/zabbix_agentd.conf.d/nfrastack_clamav.conf
+text = "# Zabbix ClamAV Configuration - Automatically Generated"
+text = "# Autoregister=clamav"
+on-fail = warn
