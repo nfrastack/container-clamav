@@ -35,6 +35,7 @@ This repository will build a container with [Clam Antivirus](https://www.clamav.
   - [Shell Access](#shell-access)
   - [Manual Definition Updates](#manual-definition-updates)
 - [Support & Maintenance](#support--maintenance)
+- [Security](#security)
 - [License](#license)
 
 ## Installation
@@ -293,6 +294,12 @@ Manual Definition Updates can be performed by entering the container and typing 
 - To report bugs, submit a [Bug Report](issues/new). Usage questions will be closed as not-a-bug.
 - Feature requests are welcome, but not guaranteed. For prioritized development, consider a support agreement.
 - Updates are best-effort, with priority given to active production use and support agreements.
+
+## Security
+
+Do not report security issues in the public issue tracker. See
+[SECURITY.md](SECURITY.md) for the private reporting channels, what is in
+scope, and our disclosure policy.
 
 ## License
 
